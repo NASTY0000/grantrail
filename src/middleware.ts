@@ -32,7 +32,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   }
   try {
-    const secret = new TextEncoder().encode(process.env.SESSION_SECRET ?? "");
+    const secret = new TextEncoder().encode(process.env.SESSION_SECRET ?? "grantrail-demo-session-secret-change-in-production-min-32b");
     await jwtVerify(token, secret);
     return NextResponse.next();
   } catch {

@@ -2,6 +2,7 @@ import { compare, hash } from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { prisma } from "./db";
+import { SESSION_COOKIE } from "./session-cookie";
 
 export const ROLES = [
   "ADMIN",
@@ -11,7 +12,7 @@ export const ROLES = [
 ] as const;
 export type Role = (typeof ROLES)[number];
 
-export { SESSION_COOKIE } from "./session-cookie";
+export { SESSION_COOKIE };
 
 export type SessionUser = {
   id: string;
@@ -23,7 +24,9 @@ export type SessionUser = {
 };
 
 function secret() {
-  const s = process.env.SESSION_SECRET;
+  const s =
+    process.env.SESSION_SECRET ||
+    "grantrail-demo-session-secret-change-in-production-min-32b";
   if (!s || s.length < 16) {
     throw new Error("SESSION_SECRET is not configured");
   }
