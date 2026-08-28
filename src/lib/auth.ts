@@ -11,7 +11,7 @@ export const ROLES = [
 ] as const;
 export type Role = (typeof ROLES)[number];
 
-export const SESSION_COOKIE = "grantrail_session";
+export { SESSION_COOKIE } from "./session-cookie";
 
 export type SessionUser = {
   id: string;
