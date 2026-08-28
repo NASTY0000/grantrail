@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        String   @id
+  name      String
+  type      String
+  country   String   @default("NG")
+  createdAt DateTime @default(now())
+
+  users        User[]
+  fundedGrants Grant[]        @relation("FunderOrg")
+  endorsements Endorsement[]
+}
+
+model User {
+  id                 String   @id
+  email              String   @unique
+  passwordHash       String
+  name               String
+  role               String
+  kycStatus          String   @default("PENDING")
+  organizationId     String?
+  payoutAccountName  String?
+  payoutAccountLast4 String?
+  payoutBank         String?
+  createdAt          DateTime @default(now())
+
+  organization         Organization?      @relation(fields: [organizationId], references: [id])
+  createdGrants        Grant[]            @relation("GrantCreator")
+  grantLinks           GrantResearcher[]
+  milestonesApproved   Milestone[]        @relation("MilestoneApprover")
+  payouts              Payout[]
+  auditLogs            AuditLog[]
+  apiKeys              ApiKey[]
+  ledgerAsActor        LedgerEntry[]      @relation("LedgerActor")
+  ledgerAsResearcher   LedgerEntry[]      @relation("LedgerResearcher")
+  endorsements         Endorsement[]
+}
+
+model Grant {
+  id          String    @id
+  title       String
+  summary     String
+  currency    String
+  totalAmount BigInt
+  status      String
+  funderOrgId String
+  createdById String
+  activatedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  funderOrg    Organization      @relation("FunderOrg", fields: [funderOrgId], references: [id])
+  createdBy    User              @relation("GrantCreator", fields: [createdById], references: [id])
+  researchers  GrantResearcher[]
+  milestones   Milestone[]
+  ledger       LedgerEntry[]
+  payouts      Payout[]
+  endorsements Endorsement[]
+}
+
+model GrantResearcher {
+  id             String @id
+  grantId        String
+  researcherId   String
+  allocationBps  Int    @default(10000)
+
+  grant      Grant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  researcher User  @relation(fields: [researcherId], references: [id])
+
+  @@unique([grantId, researcherId])
+}
+
+model Milestone {
+  id                  String    @id
+  grantId             String
+  title               String
+  description         String
+  amount              BigInt
+  dueDate             DateTime
+  sortOrder           Int
+  status              String    @default("PENDING")
+  evidenceNotes       String?
+  evidenceUrl         String?
+  evidenceSubmittedAt DateTime?
+  approvedAt          DateTime?
+  approvedById        String?
+  rejectionReason     String?
+
+  grant      Grant         @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  approvedBy User?         @relation("MilestoneApprover", fields: [approvedById], references: [id])
+  ledger     LedgerEntry[]
+  payouts    Payout[]
+}
+
+model LedgerEntry {
+  id           String   @id
+  createdAt    DateTime @default(now())
+  type         String
+  grantId      String
+  milestoneId  String?
+  researcherId String?
+  actorId      String?
+  fromAccount  String
+  toAccount    String
+  amount       BigInt
+  currency     String
+  reference    String   @unique
+  memo         String
+
+  grant      Grant      @relation(fields: [grantId], references: [id])
+  milestone  Milestone? @relation(fields: [milestoneId], references: [id])
+  researcher User?      @relation("LedgerResearcher", fields: [researcherId], references: [id])
+  actor      User?      @relation("LedgerActor", fields: [actorId], references: [id])
+}
+
+model Payout {
+  id               String    @id
+  grantId          String
+  milestoneId      String
+  researcherId     String
+  amount           BigInt
+  currency         String
+  reference        String    @unique
+  destinationLast4 String
+  destinationName  String
+  status           String
+  failureReason    String?
+  provider         String    @default("DEMO")
+  createdAt        DateTime  @default(now())
+  sentAt           DateTime?
+
+  grant      Grant     @relation(fields: [grantId], references: [id])
+  milestone  Milestone @relation(fields: [milestoneId], references: [id])
+  researcher User      @relation(fields: [researcherId], references: [id])
+}
+
+model Endorsement {
+  id             String   @id
+  grantId        String
+  organizationId String
+  endorsedById   String
+  status         String
+  notes          String?
+  createdAt      DateTime @default(now())
+
+  grant        Grant        @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id])
+  endorsedBy   User         @relation(fields: [endorsedById], references: [id])
+}
+
+model ApiKey {
+  id            String    @id
+  name          String
+  partnerName   String
+  keyPrefix     String
+  keyHash       String    @unique
+  webhookUrl    String?
+  webhookSecret String
+  createdById   String
+  createdAt     DateTime  @default(now())
+  lastUsedAt    DateTime?
+  revokedAt     DateTime?
+
+  createdBy  User               @relation(fields: [createdById], references: [id])
+  deliveries WebhookDelivery[]
+}
+
+model WebhookDelivery {
+  id          String    @id
+  apiKeyId    String?
+  eventType   String
+  payload     String
+  signature   String
+  status      String
+  attempts    Int       @default(0)
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  deliveredAt DateTime?
+
+  apiKey ApiKey? @relation(fields: [apiKeyId], references: [id])
+}
+
+model AuditLog {
+  id         String   @id
+  createdAt  DateTime @default(now())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   String
+  ip         String?
+
+  actor User? @relation(fields: [actorId], references: [id])
+}

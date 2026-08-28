@@ -1,0 +1,14 @@
+{
+  "id": "evt_01demo_disbursement_failed",
+  "type": "disbursement.failed",
+  "created": "2026-08-28T12:04:00.000Z",
+  "data": {
+    "payout_id": "payout_demo_blocked",
+    "reference": "GR-PAY-20260828-KYC0001",
+    "amount": "350000",
+    "currency": "USD",
+    "researcher_id": "researcher_fatima",
+    "reason": "kyc_pending",
+    "status": "blocked_kyc"
+  }
+}

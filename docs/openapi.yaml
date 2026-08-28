@@ -1,0 +1,184 @@
+openapi: 3.0.3
+info:
+  title: GrantRail Integration API
+  version: "1.0.0"
+  description: |
+    Partner API for workflow products (e.g. ResearchFlow) that need to create
+    grants, inspect disbursements, and learn whether a researcher can be paid.
+
+    Authenticate with `Authorization: Bearer <api_key>` or `X-API-Key`.
+    Keys are issued in the GrantRail UI (Admin / API keys). Demo key is in the README.
+
+    Amounts are major currency units in write requests (15000.00) and minor-unit
+    integers as decimal strings in responses ("1500000" = $15,000.00).
+servers:
+  - url: http://localhost:3002
+    description: Local demo
+paths:
+  /api/v1/grants:
+    get:
+      summary: List grants
+      security: [{ ApiKey: [] }]
+      responses:
+        "200":
+          description: Grant list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  grants:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Grant"
+    post:
+      summary: Create a grant
+      security: [{ ApiKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGrant"
+            examples:
+              usd:
+                $ref: "#/components/examples/CreateGrantUsd"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  grant:
+                    $ref: "#/components/schemas/Grant"
+        "401":
+          description: Invalid API key
+  /api/v1/grants/{id}:
+    get:
+      summary: Get a grant and ledger balances
+      security: [{ ApiKey: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Grant
+        "404":
+          description: Not found
+  /api/v1/grants/{id}/disbursements:
+    get:
+      summary: List disbursements and payouts for a grant
+      security: [{ ApiKey: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Disbursement journal plus payout records
+  /api/v1/researchers/{id}/payout-status:
+    get:
+      summary: Researcher KYC and payout status
+      security: [{ ApiKey: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Payout status
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: Authorization
+  schemas:
+    CreateGrant:
+      type: object
+      required: [title, summary, currency, total_amount, researcher_ids, milestones]
+      properties:
+        title:
+          type: string
+        summary:
+          type: string
+        currency:
+          type: string
+          enum: [NGN, USD]
+        total_amount:
+          description: Major units (naira or dollars)
+          oneOf:
+            - type: number
+            - type: string
+        researcher_ids:
+          type: array
+          items:
+            type: string
+        activate:
+          type: boolean
+          default: true
+        milestones:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [title, description, amount, due_date]
+            properties:
+              title:
+                type: string
+              description:
+                type: string
+              amount:
+                oneOf:
+                  - type: number
+                  - type: string
+              due_date:
+                type: string
+                format: date-time
+    Grant:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        currency:
+          type: string
+        total_amount:
+          type: string
+        status:
+          type: string
+          enum: [draft, active, paused, completed, clawback]
+  examples:
+    CreateGrantUsd:
+      summary: Three-milestone USD award
+      value:
+        title: Coastal mangrove carbon stock assessment
+        summary: Field plots and open biomass tables, released per milestone.
+        currency: USD
+        total_amount: 15000
+        activate: true
+        researcher_ids:
+          - "replace-with-researcher-id"
+        milestones:
+          - title: Protocol
+            description: Ethics and plot map
+            amount: 4000
+            due_date: "2026-09-30"
+          - title: Field campaign
+            description: Measurements uploaded
+            amount: 6000
+            due_date: "2026-11-15"
+          - title: Open dataset
+            description: Final tables deposited
+            amount: 5000
+            due_date: "2027-01-15"

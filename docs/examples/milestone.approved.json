@@ -1,0 +1,18 @@
+{
+  "id": "evt_01demo_milestone_approved",
+  "type": "milestone.approved",
+  "created": "2026-08-28T11:00:00.000Z",
+  "data": {
+    "grant": {
+      "id": "grant_malaria_demo",
+      "title": "Malaria Genomic Surveillance Network",
+      "status": "active"
+    },
+    "milestone": {
+      "id": "ms_1",
+      "title": "Site activation & SOP",
+      "amount": "400000",
+      "status": "approved"
+    }
+  }
+}

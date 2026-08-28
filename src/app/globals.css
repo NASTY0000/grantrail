@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: #f6f3ec;
+  color: #0c1a17;
+}
+
+.rail-grid {
+  background-image:
+    linear-gradient(to right, rgba(12, 26, 23, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(12, 26, 23, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.ledger-rule {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 27px,
+    rgba(12, 26, 23, 0.06) 28px
+  );
+}
+
+input,
+select,
+textarea {
+  outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  box-shadow: 0 0 0 3px rgba(20, 122, 91, 0.18);
+  border-color: #147a5b;
+}

@@ -1,0 +1,18 @@
+{
+  "id": "evt_01demo_grant_created",
+  "type": "grant.created",
+  "created": "2026-08-28T10:15:00.000Z",
+  "data": {
+    "id": "grant_malaria_demo",
+    "title": "Malaria Genomic Surveillance Network",
+    "currency": "USD",
+    "total_amount": "1500000",
+    "status": "active",
+    "funder": "Alpha Foundation",
+    "milestones": [
+      { "title": "Site activation & SOP", "amount": "400000", "status": "pending" },
+      { "title": "Interim variant callset", "amount": "550000", "status": "pending" },
+      { "title": "Public data deposit", "amount": "550000", "status": "pending" }
+    ]
+  }
+}

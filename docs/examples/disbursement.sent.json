@@ -1,0 +1,15 @@
+{
+  "id": "evt_01demo_disbursement_sent",
+  "type": "disbursement.sent",
+  "created": "2026-08-28T11:00:01.000Z",
+  "data": {
+    "payout_id": "payout_demo_1",
+    "reference": "GR-PAY-20260828-A1B2C3D4",
+    "amount": "200000",
+    "currency": "USD",
+    "researcher_id": "researcher_ada",
+    "destination_last4": "4412",
+    "status": "sent",
+    "provider": "DEMO"
+  }
+}
